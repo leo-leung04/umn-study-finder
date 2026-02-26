@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# UMN Study Finder
 
-## Getting Started
+Find available study rooms across all University of Minnesota libraries in one place.
 
-First, run the development server:
+**Live site:** [umn-lib-studyspace-quickfilter.vercel.app](https://umn-lib-studyspace-quickfilter.vercel.app)
+
+## Why
+
+Booking a study room at UMN is tedious — you have to visit each library's separate LibCal page, pick filters, and manually scan a calendar grid. There's no way to compare availability across libraries at a glance.
+
+UMN Study Finder solves this by aggregating real-time availability data from all 6 library locations into a single, filterable view.
+
+## Features
+
+- **All libraries in one view** — Walter, Health Sciences, Architecture, Wilson, Music, Magrath
+- **Filter by date** — scrollable 14-day date picker
+- **Filter by time** — quick presets (Morning / Afternoon / Evening / Night) or custom range
+- **Filter by capacity** — Any, 1–4, 5–8, 9+
+- **Filter by floor** — narrows results after initial search
+- **Available time slots** — merged and color-coded (green for 1h+ blocks)
+- **Direct reserve links** — click "Reserve" to book on the official LibCal site
+
+## How It Works
+
+The app scrapes UMN's LibCal accessible reservation pages (`umn.libcal.com/r/accessible/availability`) server-side, parses the HTML with Cheerio to extract room names, capacities, and available 30-minute time slots, then serves the structured data via a Next.js API route. Results are cached for 5 minutes to avoid excessive requests.
+
+## Local Development
 
 ```bash
+git clone https://github.com/leo-leung04/umn-study-finder.git
+cd umn-study-finder
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Tech Stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Next.js 16** (App Router) — framework
+- **Tailwind CSS v4** — styling
+- **Cheerio** — HTML parsing
+- **Vercel** — hosting
 
-## Learn More
+## Disclaimer
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This is an unofficial tool not affiliated with the University of Minnesota Libraries. Availability data is sourced from public LibCal pages and may not always be up to date. Always confirm on the [official site](https://umn.libcal.com) before heading to a room.
