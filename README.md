@@ -13,12 +13,13 @@ UMN Study Finder solves this by aggregating real-time availability data from all
 ## Features
 
 - **All libraries in one view** — Walter, Health Sciences, Architecture, Wilson, Music, Magrath
+- **Nearby library auto-select** — detects your location and pre-selects the closest library
 - **Filter by date** — scrollable 14-day date picker
 - **Filter by time** — quick presets (Morning / Afternoon / Evening / Night) or custom range
 - **Filter by capacity** — Any, 1–4, 5–8, 9+
 - **Filter by floor** — narrows results after initial search
 - **Available time slots** — merged and color-coded (green for 1h+ blocks)
-- **Direct reserve links** — click "Reserve" to book on the official LibCal site
+- **Smart reserve links** — "Reserve" deep-links to the exact room with your preferred start time pre-filled
 
 ## How It Works
 
