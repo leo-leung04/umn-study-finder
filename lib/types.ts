@@ -5,6 +5,8 @@ export interface LibraryLocation {
   gid: number;
   campus: "East Bank" | "West Bank" | "Saint Paul";
   reserveUrl: string;
+  lat: number;
+  lng: number;
 }
 
 export interface TimeSlot {
@@ -14,6 +16,7 @@ export interface TimeSlot {
 
 export interface RoomAvailability {
   roomName: string;
+  roomId: number | null;
   libraryId: string;
   libraryName: string;
   capacity: number;

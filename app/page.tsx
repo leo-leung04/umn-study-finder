@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import FilterPanel from "@/components/FilterPanel";
 import RoomGrid from "@/components/RoomGrid";
 import { Filters, RoomAvailability } from "@/lib/types";
+import { findNearestLibrary } from "@/lib/rooms";
 
 function todayStr(): string {
   return new Date().toISOString().split("T")[0];
@@ -23,6 +24,8 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const geolocationAttemptedRef = useRef(false);
+  const userChangedLibrariesRef = useRef(false);
 
   const availableFloors = Array.from(
     new Set(rooms.map((r) => r.floor).filter(Boolean))
@@ -67,6 +70,70 @@ export default function Home() {
     }
   }, [filters]);
 
+  const handleFiltersChange = useCallback(
+    (nextFilters: Filters) => {
+      const previousLibraries = filters.libraries.join(",");
+      const nextLibraries = nextFilters.libraries.join(",");
+
+      if (previousLibraries !== nextLibraries) {
+        userChangedLibrariesRef.current = true;
+      }
+
+      setFilters(nextFilters);
+    },
+    [filters]
+  );
+
+  useEffect(() => {
+    if (geolocationAttemptedRef.current) {
+      return;
+    }
+
+    geolocationAttemptedRef.current = true;
+
+    if (
+      typeof navigator === "undefined" ||
+      !("geolocation" in navigator)
+    ) {
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        if (userChangedLibrariesRef.current) {
+          return;
+        }
+
+        const nearestLibrary = findNearestLibrary(
+          coords.latitude,
+          coords.longitude
+        );
+        if (!nearestLibrary) {
+          return;
+        }
+
+        setFilters((current) => {
+          if (
+            userChangedLibrariesRef.current ||
+            current.libraries.length > 0
+          ) {
+            return current;
+          }
+
+          return {
+            ...current,
+            libraries: [nearestLibrary.id],
+          };
+        });
+      },
+      () => {},
+      {
+        maximumAge: 5 * 60 * 1000,
+        timeout: 10000,
+      }
+    );
+  }, []);
+
   return (
     <div className="min-h-screen">
       {/* Header */}
@@ -107,7 +174,7 @@ export default function Home() {
             <div className="lg:sticky lg:top-6">
               <FilterPanel
                 filters={filters}
-                onChange={setFilters}
+                onChange={handleFiltersChange}
                 onSearch={handleSearch}
                 loading={loading}
                 availableFloors={availableFloors}
@@ -136,7 +203,12 @@ export default function Home() {
                 <p className="text-sm">{error}</p>
               </div>
             )}
-            <RoomGrid rooms={rooms} loading={loading} searched={searched} />
+            <RoomGrid
+              rooms={rooms}
+              loading={loading}
+              searched={searched}
+              preferredStartTime={filters.startTime}
+            />
           </section>
         </div>
       </main>

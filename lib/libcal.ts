@@ -72,6 +72,9 @@ function parseAvailabilityHtml(
     const capacity = parseInt(capText, 10) || 0;
 
     const panelBody = headingEl.closest(".panel").find(".panel-body");
+    const panelBodyId = panelBody.attr("id") || "";
+    const roomIdMatch = panelBodyId.match(/^slots-(\d+)$/);
+    let roomId = roomIdMatch ? parseInt(roomIdMatch[1], 10) : null;
 
     let description = "";
     const descP = panelBody.children("p").first();
@@ -82,6 +85,13 @@ function parseAvailabilityHtml(
     const slots: TimeSlot[] = [];
     panelBody.find("input.booking-checkbox").each((_, input) => {
       const el = $(input);
+      if (roomId === null) {
+        const slotRoomId = parseInt(el.attr("data-eid") || "", 10);
+        if (!Number.isNaN(slotRoomId)) {
+          roomId = slotRoomId;
+        }
+      }
+
       const startStr = el.attr("data-start") || "";
       const endStr = el.attr("data-end") || "";
       const start = formatTimeFromDatetime(startStr);
@@ -93,6 +103,7 @@ function parseAvailabilityHtml(
 
     rooms.push({
       roomName,
+      roomId,
       libraryId: library.id,
       libraryName: library.name,
       capacity,

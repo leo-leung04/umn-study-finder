@@ -5,6 +5,7 @@ import TimeSlotBar from "./TimeSlotBar";
 
 interface RoomCardProps {
   room: RoomAvailability;
+  preferredStartTime: string;
 }
 
 const LIBRARY_COLORS: Record<string, string> = {
@@ -24,10 +25,40 @@ function totalAvailableMinutes(room: RoomAvailability): number {
   }, 0);
 }
 
-export default function RoomCard({ room }: RoomCardProps) {
+function buildReserveUrl(
+  room: RoomAvailability,
+  preferredStartTime: string
+): string {
+  if (room.roomId === null) {
+    return room.reserveUrl;
+  }
+
+  const hasPreferredStart = room.availableSlots.some(
+    (slot) => slot.start === preferredStartTime
+  );
+  const chosenStart =
+    hasPreferredStart && preferredStartTime
+      ? preferredStartTime
+      : room.availableSlots[0]?.start;
+
+  if (!chosenStart) {
+    return `https://umn.libcal.com/space/${room.roomId}`;
+  }
+
+  const url = new URL(`https://umn.libcal.com/space/${room.roomId}`);
+  url.searchParams.set("start", `${room.date}T${chosenStart}:00`);
+
+  return url.toString();
+}
+
+export default function RoomCard({
+  room,
+  preferredStartTime,
+}: RoomCardProps) {
   const totalMin = totalAvailableMinutes(room);
   const hours = Math.floor(totalMin / 60);
   const mins = totalMin % 60;
+  const reserveUrl = buildReserveUrl(room, preferredStartTime);
 
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-4 hover:shadow-md transition-shadow">
@@ -55,7 +86,7 @@ export default function RoomCard({ room }: RoomCardProps) {
           </div>
         </div>
         <a
-          href={room.reserveUrl}
+          href={reserveUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="shrink-0 bg-[#7A0019] hover:bg-[#5a0013] text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors"

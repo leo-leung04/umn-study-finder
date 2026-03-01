@@ -7,9 +7,15 @@ interface RoomGridProps {
   rooms: RoomAvailability[];
   loading: boolean;
   searched: boolean;
+  preferredStartTime: string;
 }
 
-export default function RoomGrid({ rooms, loading, searched }: RoomGridProps) {
+export default function RoomGrid({
+  rooms,
+  loading,
+  searched,
+  preferredStartTime,
+}: RoomGridProps) {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center py-20">
@@ -76,7 +82,11 @@ export default function RoomGrid({ rooms, loading, searched }: RoomGridProps) {
       </p>
       <div className="grid gap-4 sm:grid-cols-1 lg:grid-cols-2">
         {rooms.map((room, i) => (
-          <RoomCard key={`${room.libraryId}-${room.roomName}-${i}`} room={room} />
+          <RoomCard
+            key={`${room.libraryId}-${room.roomName}-${i}`}
+            room={room}
+            preferredStartTime={preferredStartTime}
+          />
         ))}
       </div>
     </div>
